@@ -1,0 +1,14 @@
+name: publish-test-package
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          printf 'FROM alpine:latest\nCMD ["echo","hi"]\n' > Dockerfile
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker build -t ghcr.io/anotherorgnot/test-package:1.0.0 .
+          docker push ghcr.io/anotherorgnot/test-package:1.0.0
